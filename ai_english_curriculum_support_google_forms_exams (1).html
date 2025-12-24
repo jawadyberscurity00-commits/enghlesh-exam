@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>AI English Curriculum Support — Google Forms Exams</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:Roboto,system-ui,-apple-system,Segoe UI,Arial;background:#f4f6fb;color:#222}
+        .app{max-width:1100px;margin:28px auto;padding:18px}
+        .header{background:#0b74de;color:#fff;padding:18px;border-radius:10px;position:relative;text-align:center}
+        .lang-btn{position:absolute;right:18px;top:12px;background:#fff;color:#0b74de;border:0;padding:8px 12px;border-radius:6px;cursor:pointer}
+        .page{display:none}
+        .page.active{display:block}
+        .login-container{max-width:420px;margin:18px auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 6px 18px rgba(12,38,63,0.06)}
+        input{width:100%;padding:10px;margin-top:8px;border:1px solid #e6eef8;border-radius:8px}
+        .btn{display:inline-block;background:#0b74de;color:#fff;padding:10px 16px;border-radius:8px;border:0;cursor:pointer;text-decoration:none}
+        .grade-list,.lesson-list{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:14px}
+        .grade-card,.lesson-card{background:#fff;padding:18px;border-radius:10px;box-shadow:0 6px 18px rgba(12,38,63,0.04);cursor:pointer;min-width:120px;text-align:center}
+        .video-placeholder{background:#eef6ff;padding:60px 18px;border-radius:10px;margin-bottom:12px;text-align:center}
+        .class-select{display:flex;gap:12px;justify-content:center;margin-top:12px}
+        .class-card{background:#fff;padding:12px 16px;border-radius:8px;cursor:pointer;box-shadow:0 4px 10px rgba(12,38,63,0.04)}
+        footer{text-align:center;margin-top:20px;color:#445;padding:12px;font-size:14px}
+    </style>
+</head>
+<body>
+<div class="app">
+    <header class="header">
+        <h1 id="titleMain">AI English Curriculum Support</h1>
+        <p id="subtitle">Google Forms Based Exams</p>
+        <button id="langToggle" class="lang-btn">عربي</button>
+    </header>
+
+    <main>
+        <!-- Login -->
+        <section id="login" class="page active">
+            <div class="login-container">
+                <h2 id="loginTitle">Login</h2>
+                <form id="loginForm">
+                    <label id="nameLabel">Name:</label>
+                    <input required />
+                    <label id="emailLabel">Email:</label>
+                    <input type="email" required />
+                    <button class="btn" type="submit" id="loginBtn">Login</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Grades -->
+        <section id="grades" class="page">
+            <h2 id="gradeSelectTitle">Select Your Class and Grade</h2>
+            <div class="class-select">
+                <div class="class-card" data-class="class1">Class 1</div>
+                <div class="class-card" data-class="class2">Class 2</div>
+            </div>
+            <div class="grade-list">
+                <div class="grade-card" data-grade="1">Grade 1</div>
+                <div class="grade-card" data-grade="2">Grade 2</div>
+                <div class="grade-card" data-grade="3">Grade 3</div>
+                <div class="grade-card" data-grade="4">Grade 4</div>
+                <div class="grade-card" data-grade="5">Grade 5</div>
+                <div class="grade-card" data-grade="6">Grade 6</div>
+                <div class="grade-card" data-grade="7">Grade 7</div>
+                <div class="grade-card" data-grade="8">Grade 8</div>
+                <div class="grade-card" data-grade="9">Grade 9</div>
+                <div class="grade-card" data-grade="10">Grade 10</div>
+                <div class="grade-card" data-grade="11">Grade 11</div>
+                <div class="grade-card" data-grade="12">Grade 12</div>
+            </div>
+        </section>
+
+        <!-- Subject -->
+        <section id="subject" class="page">
+            <h1 id="subjectTitle">English Language</h1>
+            <h2 id="currentGrade"></h2>
+            <div class="lesson-list">
+                <div class="lesson-card" data-lesson="1">Lesson 1</div>
+                <div class="lesson-card" data-lesson="2">Lesson 2</div>
+                <div class="lesson-card" data-lesson="3">Lesson 3</div>
+                <div class="lesson-card" data-lesson="4">Lesson 4</div>
+                <div class="lesson-card" data-lesson="5">Lesson 5</div>
+            </div>
+        </section>
+
+        <!-- Lesson -->
+        <section id="lesson" class="page">
+            <h1 id="lessonTitle"></h1>
+            <div id="videoBox" class="video-placeholder">Place lesson video here</div>
+            <div class="lesson-actions">
+                <a id="sirajBtn" class="btn" target="_blank" href="https://siraj.moe.gov.jo/">Visit SIRAJ</a>
+                <a id="examLink" class="btn" href="#">Take Exam</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div>المصممون: ماجد عزيز الزبيدي — جواد احمد زبيدي</div>
+        <div>بإشراف المعلم: يزن صالح النعيمي</div>
+    </footer>
+</div>
+
+<script>
+let currentGrade=null;
+let currentLesson=null;
+let currentClass=null;
+let isArabic=false;
+
+/* ===== video map (same idea as original) ===== */
+const videoMap = {
+  class1: {
+    1:{1:"videos/dares-g1-l5.mp4",2:"",3:"",4:"",5:""},
+    2:{1:"",2:"",3:"",4:"",5:""},
+    3:{1:"",2:"",3:"",4:"",5:""},
+    4:{1:"",2:"",3:"",4:"",5:""},
+    5:{1:"",2:"",3:"",4:"",5:""},
+    6:{1:"",2:"",3:"",4:"",5:""},
+    7:{1:"",2:"",3:"",4:"",5:""},
+    8:{1:"",2:"",3:"",4:"videos/dars8.mp4",5:""},
+    9:{1:"",2:"",3:"",4:"",5:""},
+    10:{1:"",2:"",3:"",4:"videos/dars4.mp4",5:""},
+    11:{1:"",2:"",3:"",4:"",5:""},
+    12:{1:"",2:"",3:"",4:"",5:""}
+  },
+  class2: {
+    1:{1:"",2:"",3:"",4:"",5:""},
+    2:{1:"",2:"",3:"",4:"",5:""},
+    3:{1:"",2:"",3:"",4:"",5:""},
+    4:{1:"",2:"",3:"",4:"",5:""},
+    5:{1:"",2:"",3:"",4:"",5:""},
+    6:{1:"",2:"",3:"",4:"",5:""},
+    7:{1:"",2:"",3:"",4:"",5:""},
+    8:{1:"",2:"",3:"",4:"",5:""},
+    9:{1:"",2:"",3:"videos/dars3.mp4",4:"",5:""},
+    10:{1:"",2:"",3:"",4:"",5:""},
+    11:{1:"videos/dars-l5-g11.mp4",2:"",3:"",4:"",5:""},
+    12:{1:"",2:"",3:"",4:"",5:""}
+  }
+};
+
+/* ===== exam links map (same structure as videos) ===== */
+const examLinkMap = {
+  class1: {
+    1:{1:"",2:"",3:"",4:"",5:""},
+    2:{1:"",2:"",3:"",4:"",5:""},
+    3:{1:"",2:"",3:"",4:"",5:""},
+    4:{1:"",2:"",3:"",4:"",5:""},
+    5:{1:"",2:"",3:"",4:"",5:""},
+    6:{1:"",2:"",3:"",4:"",5:""},
+    7:{1:"",2:"",3:"",4:"",5:""},
+    8:{1:"",2:"",3:"",4:"https://docs.google.com/forms/d/e/1FAIpQLSepelhDG5EaAB-_LvzffcZccD8HXFJpEDg2BWZtvsRN8CreFQ/viewform?usp=header",5:""},
+    9:{1:"",2:"",3:"",4:"",5:""},
+    10:{1:"",2:"",3:"",4:"https://docs.google.com/forms/d/e/1FAIpQLScqQ1ohWlQIx6KNv4DVDSB0-p2elbLzobfMKMmMI-QHG55XVA/viewform?usp=dialog",5:""},
+    11:{1:"",2:"",3:"",4:"",5:""},
+    12:{1:"",2:"",3:"",4:"",5:""}
+  },
+  class2: {
+    1:{1:"",2:"",3:"",4:"",5:""},
+    2:{1:"",2:"",3:"",4:"",5:""},
+    3:{1:"",2:"",3:"",4:"",5:""},
+    4:{1:"",2:"",3:"",4:"",5:""},
+    5:{1:"",2:"",3:"",4:"",5:""},
+    6:{1:"",2:"",3:"",4:"",5:""},
+    7:{1:"",2:"",3:"",4:"",5:""},
+    8:{1:"",2:"",3:"",4:"",5:""},
+    9:{1:"",2:"",3:"",4:"",5:""},
+    10:{1:"",2:"",3:"",4:"",5:""},
+    11:{1:"",2:"",3:"",4:"",5:""},
+    12:{1:"",2:"",3:"",4:"",5:""}
+  }
+};
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+document.getElementById('loginForm').onsubmit=e=>{e.preventDefault();showPage('grades');};
+
+document.querySelectorAll('.class-card').forEach(c=>c.onclick=()=>currentClass=c.dataset.class);
+
+document.querySelectorAll('.grade-card').forEach(c=>c.onclick=()=>{currentGrade=c.dataset.grade;showPage('subject');});
+
+document.querySelectorAll('.lesson-card').forEach(c=>c.onclick=()=>{
+  currentLesson=c.dataset.lesson;
+  document.getElementById('lessonTitle').textContent=`Grade ${currentGrade} - Lesson ${currentLesson}`;
+
+  const video = videoMap[currentClass]?.[currentGrade]?.[currentLesson];
+  const box = document.getElementById('videoBox');
+  if(video){
+    box.innerHTML = `<video src="${video}" controls style="width:100%;border-radius:8px"></video>`;
+  }else{
+    box.textContent = isArabic ? 'لا يوجد فيديو لهذا الدرس' : 'No video for this lesson';
+  }
+  showPage('lesson');
+});
+
+document.getElementById('examLink').onclick=e=>{
+  e.preventDefault();
+  const url = examLinkMap[currentClass]?.[currentGrade]?.[currentLesson];
+  if(!url){alert(isArabic?'لا يوجد امتحان لهذا الدرس':'No exam for this lesson');return;}
+  window.open(url,'_blank');
+};
+
+document.getElementById('langToggle').onclick=()=>{
+  isArabic=!isArabic;
+  document.documentElement.dir=isArabic?'rtl':'ltr';
+  document.getElementById('titleMain').textContent=isArabic?'تدعيم منهج اللغة الإنجليزية':'AI English Curriculum Support';
+  document.getElementById('subtitle').textContent=isArabic?'امتحانات Google Forms':'Google Forms Based Exams';
+  document.getElementById('loginTitle').textContent=isArabic?'تسجيل الدخول':'Login';
+  document.getElementById('loginBtn').textContent=isArabic?'دخول':'Login';
+  document.getElementById('gradeSelectTitle').textContent=isArabic?'اختر الفصل والصف':'Select Your Class and Grade';
+  document.getElementById('subjectTitle').textContent=isArabic?'مادة اللغة الإنجليزية':'English Language';
+  document.getElementById('sirajBtn').textContent=isArabic?'منصة سراج':'Visit SIRAJ';
+  document.getElementById('examLink').textContent=isArabic?'امتحان':'Take Exam';
+  document.querySelectorAll('.class-card').forEach(c=>c.textContent=isArabic?(c.dataset.class==='class1'?'الفصل الأول':'الفصل الثاني'):(c.dataset.class==='class1'?'Class 1':'Class 2'));
+  document.querySelectorAll('.grade-card').forEach(g=>g.textContent=isArabic?`الصف ${g.dataset.grade}`:`Grade ${g.dataset.grade}`);
+};
+</script>
+</body>
+</html>
